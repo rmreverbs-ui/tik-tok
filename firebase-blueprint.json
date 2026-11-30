@@ -1,0 +1,74 @@
+{
+  "entities": {
+    "CareerProfile": {
+      "title": "CareerProfile",
+      "description": "Player career save state, money, reputation, owned tuk tuks, upgrades, customization, fuel, repair status, island world position, and game settings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID of the player" },
+        "driverName": { "type": "string", "description": "Display name of the tuk tuk driver" },
+        "moneyLkr": { "type": "integer", "description": "Current wallet balance in Sri Lankan Rupees" },
+        "totalEarningsLkr": { "type": "integer", "description": "Lifetime LKR earnings across all rides" },
+        "dailyEarningsLkr": { "type": "integer", "description": "Current session / daily shift earnings in LKR" },
+        "reputation": { "type": "integer", "description": "Driver reputation score across Sri Lanka" },
+        "completedRides": { "type": "integer", "description": "Total completed passenger hire trips" },
+        "distanceKm": { "type": "number", "description": "Total distance driven in kilometers" },
+        "activeVehicleId": { "type": "string", "description": "Currently selected tuk tuk model identifier" },
+        "ownedVehicleIds": { "type": "array", "description": "List of unlocked tuk tuk model identifiers" },
+        "paintColorHex": { "type": "string", "description": "Hex color code for tuk tuk body paint" },
+        "engineLevel": { "type": "integer", "description": "Engine upgrade tier (1-5)" },
+        "tankLevel": { "type": "integer", "description": "Fuel tank upgrade tier (1-5)" },
+        "suspensionLevel": { "type": "integer", "description": "Suspension upgrade tier (1-5)" },
+        "brakeLevel": { "type": "integer", "description": "Brake system upgrade tier (1-5)" },
+        "wheelStyle": { "type": "string", "description": "Selected wheel rim style identifier" },
+        "interiorTheme": { "type": "string", "description": "Selected cabin interior trim theme" },
+        "exteriorDecal": { "type": "string", "description": "Selected exterior livery decal pattern" },
+        "fuelPercent": { "type": "number", "description": "Current fuel tank level (0-100)" },
+        "vehicleHealth": { "type": "number", "description": "Current tuk tuk hull integrity (0-100)" },
+        "voiceEnabled": { "type": "boolean", "description": "Whether Sinhala voice dialogue and GPS audio are enabled" },
+        "sfxEnabled": { "type": "boolean", "description": "Whether engine, horn, and ambient sound effects are enabled" },
+        "language": { "type": "string", "description": "Selected UI language (EN, SI)" },
+        "weatherMode": { "type": "string", "description": "Selected weather mode (DYNAMIC, SUNNY, RAIN, CLOUDY, FOG, MIST, NIGHT)" },
+        "graphicsQuality": { "type": "string", "description": "Rendering quality preset (HIGH, BALANCED)" },
+        "lastX": { "type": "number", "description": "Last saved world X coordinate in Sri Lanka island space (-1500..1500)" },
+        "lastZ": { "type": "number", "description": "Last saved world Z coordinate in Sri Lanka island space (-1500..1500)" },
+        "lastHeading": { "type": "number", "description": "Last saved tuk tuk heading in radians" },
+        "timeHours": { "type": "number", "description": "Last saved island time of day (0-24)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when career was created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last save" }
+      },
+      "required": [
+        "userId", "driverName", "moneyLkr", "totalEarningsLkr", "completedRides",
+        "distanceKm", "activeVehicleId", "ownedVehicleIds", "paintColorHex",
+        "engineLevel", "tankLevel", "suspensionLevel", "fuelPercent", "vehicleHealth",
+        "voiceEnabled", "sfxEnabled", "weatherMode", "graphicsQuality", "createdAt", "updatedAt"
+      ]
+    },
+    "TripLog": {
+      "title": "TripLog",
+      "description": "Completed Sri Lanka passenger hire trip record",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated Firebase UID of the driver" },
+        "pickupZone": { "type": "string", "description": "Pickup town or landmark name" },
+        "dropoffZone": { "type": "string", "description": "Destination town or landmark name" },
+        "passengerName": { "type": "string", "description": "Sri Lankan passenger name" },
+        "distanceMeters": { "type": "integer", "description": "Trip distance in meters" },
+        "fareLkr": { "type": "integer", "description": "Earned fare in LKR" },
+        "rating": { "type": "integer", "description": "Passenger ride rating (1-5)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp when trip completed" }
+      },
+      "required": ["userId", "pickupZone", "dropoffZone", "passengerName", "distanceMeters", "fareLkr", "rating", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/career/{profileId}": {
+      "schema": { "$ref": "#/entities/CareerProfile" },
+      "description": "Player career save profile document (profileId = 'main')"
+    },
+    "/users/{userId}/trip_logs/{tripId}": {
+      "schema": { "$ref": "#/entities/TripLog" },
+      "description": "Completed Sri Lanka taxi trip history for the user"
+    }
+  }
+}

@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isNum(val) {
+      return val is float || val is int;
+    }
+
+    function isValidCareerProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.driverName is string && data.driverName.size() >= 1 && data.driverName.size() <= 40 &&
+             data.moneyLkr is int && data.moneyLkr >= 0 && data.moneyLkr <= 100000000 &&
+             data.totalEarningsLkr is int && data.totalEarningsLkr >= 0 && data.totalEarningsLkr <= 1000000000 &&
+             data.completedRides is int && data.completedRides >= 0 && data.completedRides <= 1000000 &&
+             isNum(data.distanceKm) && data.distanceKm >= 0 && data.distanceKm <= 10000000 &&
+             data.activeVehicleId is string && data.activeVehicleId.size() >= 1 && data.activeVehicleId.size() <= 40 &&
+             data.ownedVehicleIds is list && data.ownedVehicleIds.size() >= 1 && data.ownedVehicleIds.size() <= 10 &&
+             data.ownedVehicleIds[0] is string &&
+             data.paintColorHex is string && data.paintColorHex.size() >= 4 && data.paintColorHex.size() <= 16 &&
+             data.engineLevel is int && data.engineLevel >= 1 && data.engineLevel <= 5 &&
+             data.tankLevel is int && data.tankLevel >= 1 && data.tankLevel <= 5 &&
+             data.suspensionLevel is int && data.suspensionLevel >= 1 && data.suspensionLevel <= 5 &&
+             (!('brakeLevel' in data) || (data.brakeLevel is int && data.brakeLevel >= 1 && data.brakeLevel <= 5)) &&
+             (!('wheelStyle' in data) || (data.wheelStyle is string && data.wheelStyle.size() >= 1 && data.wheelStyle.size() <= 32)) &&
+             (!('interiorTheme' in data) || (data.interiorTheme is string && data.interiorTheme.size() >= 1 && data.interiorTheme.size() <= 32)) &&
+             (!('exteriorDecal' in data) || (data.exteriorDecal is string && data.exteriorDecal.size() >= 1 && data.exteriorDecal.size() <= 32)) &&
+             (!('reputation' in data) || (data.reputation is int && data.reputation >= 0 && data.reputation <= 1000000)) &&
+             (!('dailyEarningsLkr' in data) || (data.dailyEarningsLkr is int && data.dailyEarningsLkr >= 0 && data.dailyEarningsLkr <= 100000000)) &&
+             (!('language' in data) || (data.language is string && data.language in ['EN', 'SI'])) &&
+             isNum(data.fuelPercent) && data.fuelPercent >= 0 && data.fuelPercent <= 100 &&
+             isNum(data.vehicleHealth) && data.vehicleHealth >= 0 && data.vehicleHealth <= 100 &&
+             data.voiceEnabled is bool &&
+             data.sfxEnabled is bool &&
+             data.weatherMode is string && data.weatherMode in ['DYNAMIC', 'SUNNY', 'RAIN', 'CLOUDY', 'FOG', 'MIST', 'NIGHT'] &&
+             data.graphicsQuality is string && data.graphicsQuality in ['HIGH', 'BALANCED'] &&
+             (!('lastX' in data) || (isNum(data.lastX) && data.lastX >= -1500 && data.lastX <= 1500)) &&
+             (!('lastZ' in data) || (isNum(data.lastZ) && data.lastZ >= -1500 && data.lastZ <= 1500)) &&
+             (!('lastHeading' in data) || (isNum(data.lastHeading) && data.lastHeading >= -100 && data.lastHeading <= 100)) &&
+             (!('timeHours' in data) || (isNum(data.timeHours) && data.timeHours >= 0 && data.timeHours <= 24));
+    }
+
+    function isValidTripLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.pickupZone is string && data.pickupZone.size() >= 1 && data.pickupZone.size() <= 80 &&
+             data.dropoffZone is string && data.dropoffZone.size() >= 1 && data.dropoffZone.size() <= 80 &&
+             data.passengerName is string && data.passengerName.size() >= 1 && data.passengerName.size() <= 50 &&
+             data.distanceMeters is int && data.distanceMeters >= 0 && data.distanceMeters <= 1000000 &&
+             data.fareLkr is int && data.fareLkr >= 0 && data.fareLkr <= 1000000 &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5;
+    }
+
+    match /users/{userId}/career/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'driverName', 'moneyLkr', 'totalEarningsLkr', 'completedRides',
+                         'distanceKm', 'activeVehicleId', 'ownedVehicleIds', 'paintColorHex',
+                         'engineLevel', 'tankLevel', 'suspensionLevel', 'fuelPercent', 'vehicleHealth',
+                         'voiceEnabled', 'sfxEnabled', 'weatherMode', 'graphicsQuality', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'driverName', 'moneyLkr', 'totalEarningsLkr', 'dailyEarningsLkr',
+                         'reputation', 'completedRides', 'distanceKm', 'activeVehicleId', 'ownedVehicleIds',
+                         'paintColorHex', 'engineLevel', 'tankLevel', 'suspensionLevel', 'brakeLevel',
+                         'wheelStyle', 'interiorTheme', 'exteriorDecal', 'fuelPercent', 'vehicleHealth',
+                         'voiceEnabled', 'sfxEnabled', 'language', 'weatherMode', 'graphicsQuality',
+                         'lastX', 'lastZ', 'lastHeading', 'timeHours', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidCareerProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(profileId) &&
+                       isValidCareerProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'driverName', 'moneyLkr', 'totalEarningsLkr', 'dailyEarningsLkr',
+                         'reputation', 'completedRides', 'distanceKm', 'activeVehicleId', 'ownedVehicleIds',
+                         'paintColorHex', 'engineLevel', 'tankLevel', 'suspensionLevel', 'brakeLevel',
+                         'wheelStyle', 'interiorTheme', 'exteriorDecal', 'fuelPercent', 'vehicleHealth',
+                         'voiceEnabled', 'sfxEnabled', 'language', 'weatherMode', 'graphicsQuality',
+                         'lastX', 'lastZ', 'lastHeading', 'timeHours', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+
+    match /users/{userId}/trip_logs/{tripId} {
+      allow get: if isOwner(userId) && isValidId(tripId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(tripId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'pickupZone', 'dropoffZone', 'passengerName',
+                         'distanceMeters', 'fareLkr', 'rating', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'pickupZone', 'dropoffZone', 'passengerName',
+                         'distanceMeters', 'fareLkr', 'rating', 'createdAt'
+                       ]) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       isValidTripLog(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(tripId);
+    }
+  }
+}

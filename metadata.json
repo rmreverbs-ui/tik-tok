@@ -1,0 +1,6 @@
+{
+  "name": "Mathra Tuk Tuk",
+  "description": "Playable 3D open-world Sri Lankan tuk tuk driving simulator set in Colombo with passenger hire missions, AI traffic, weather cycles, garage upgrades, and Sinhala voice dialogue.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

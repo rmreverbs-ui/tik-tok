@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "704528872940",
+    "project_id": "tuck-51fc7",
+    "storage_bucket": "tuck-51fc7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:704528872940:android:8ee156edc1c1534197bcc9",
+        "android_client_info": {
+          "package_name": "com.aistudio.mathratuktuk.slkcol"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "704528872940-39ukhpuk8p62le6qcis53l8crjes915v.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.mathratuktuk.slkcol",
+            "certificate_hash": "9ce37c0f5ffd8eee8492982461363a2df10306ec"
+          }
+        },
+        {
+          "client_id": "704528872940-de36f84vbh0lkqc79ceav2h9pa2mm6pr.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWXkkz2kk2qqFv-mkBJzuf-2Ha0bIuu2Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "704528872940-de36f84vbh0lkqc79ceav2h9pa2mm6pr.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

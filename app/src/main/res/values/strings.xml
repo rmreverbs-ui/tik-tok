@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Mathra Tuk Tuk</string>
+    <string name="game_subtitle">Sri Lanka Open World 3D</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="menu_play">PLAY COLOMBO</string>
+    <string name="menu_continue">CONTINUE CAREER</string>
+    <string name="menu_garage">GARAGE &amp; SHOP</string>
+    <string name="menu_missions">HIRE MISSIONS</string>
+    <string name="menu_map">COLOMBO MAP</string>
+    <string name="menu_settings">SETTINGS</string>
+</resources>
