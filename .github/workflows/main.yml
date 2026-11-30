@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: write   # needed to attach APK to a GitHub Release on tags
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      # true only when you've added the signing secrets (see README section below)
       HAS_KEYSTORE: ${{ secrets.KEYSTORE_BASE64 != '' }}
 
     steps:
@@ -31,14 +32,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
+      # The project has no gradlew / gradle-wrapper.jar, so install Gradle directly.
+      # Version matches gradle/wrapper/gradle-wrapper.properties.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 9.3.1
 
+      # Fixed debug key embedded below (base64) so the app's SHA-1 never
+      # changes between builds. Google Sign-In only works if this SHA-1 is registered in Firebase.
       - name: Use fixed debug keystore
         run: |
-          cp ci/mathra-debug.keystore debug.keystore
+          echo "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" | base64 -d > debug.keystore
           echo "### Debug signing SHA-1 / SHA-256 (add to Firebase)" >> "$GITHUB_STEP_SUMMARY"
           keytool -list -v -keystore debug.keystore -storepass android \
             | grep -E "SHA1|SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -53,6 +58,7 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
+      # ---------- Release (only runs if signing secrets exist) ----------
       - name: Decode release keystore
         if: env.HAS_KEYSTORE == 'true'
         run: echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "$RUNNER_TEMP/my-upload-key.jks"
